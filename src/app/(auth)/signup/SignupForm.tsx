@@ -5,20 +5,21 @@ import { signup } from "@/actions/signup";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function SignupForm() {
   const [isPending, startTransition] = useTransition();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
+  const router = useRouter();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     startTransition(async () => {
       try {
         await signup(form.email, form.password, form.name);
-        setSuccess(true);
         setError(null);
+        router.push("/dashboard");
       } catch (err: any) {
         setError(err.message || "Failed to sign up");
       }
@@ -32,7 +33,6 @@ export default function SignupForm() {
     >
       <h2 className="text-xl font-semibold text-center text-background">Create an Account</h2>
       {error && <p className="text-red-500 text-sm">{error}</p>}
-      {success && <p className="text-green-600 text-sm">Account created! You can now log in.</p>}
       <Input
         type="text"
         placeholder="Your Name"
