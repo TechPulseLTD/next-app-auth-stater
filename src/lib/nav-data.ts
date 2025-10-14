@@ -4,7 +4,7 @@ export const data = {
   user: {
     name: "shadcn",
     email: "m@example.com",
-    avatar: "/shadcn.jpg",
+    avatar: "https://github.com/shadcn.png",
   },
   navMain: [
     {

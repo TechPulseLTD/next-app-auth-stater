@@ -1,7 +1,7 @@
 import { getCurrentUser } from "@/actions/current-user";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-// import { redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 
 export default async function DashboardLayout({
   children,
@@ -9,8 +9,8 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }>) {
   const user = await getCurrentUser()
-  // if(!user) redirect("/login")
-  // if(user.role !== 'admin') redirect('/login')
+  if(!user) redirect("/login")
+  
   return (
     <SidebarProvider
       style={

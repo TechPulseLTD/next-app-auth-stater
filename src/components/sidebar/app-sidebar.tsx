@@ -1,5 +1,3 @@
-"use client"
-
 import Link from "next/link"
 import * as React from "react"
 import { NavMain } from "./nav-main"
@@ -15,8 +13,22 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { data } from "@/lib/nav-data"
+import { getCurrentUser } from "@/actions/current-user"
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+export async function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const user = await getCurrentUser()
+  
+  // Create user object for NavUser component
+  const userData = user ? {
+    name: user.name || "User",
+    email: user.email || "",
+    avatar: "/default-avatar.jpg"
+  } : {
+    name: "Guest",
+    email: "guest@example.com", 
+    avatar: "/default-avatar.jpg"
+  }
+
   return (
     <Sidebar {...props}>
       <SidebarHeader>
@@ -39,7 +51,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser user={userData} />
       </SidebarFooter>
     </Sidebar>
   )

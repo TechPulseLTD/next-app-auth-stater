@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import crypto from "crypto";
+import prisma from "@/lib/prisma";
 
 const SESSION_COOKIE = "session";
 const REFRESH_COOKIE = "refresh";
@@ -40,4 +41,31 @@ export async function clearAuthCookies() {
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, "", { expires: new Date(0), path: "/" });
   cookieStore.set(REFRESH_COOKIE, "", { expires: new Date(0), path: "/" });
+}
+
+// Clean up expired sessions and refresh tokens
+export async function cleanupExpiredTokens() {
+  const now = new Date();
+  
+  // Delete expired sessions
+  await prisma.session.deleteMany({
+    where: {
+      expiresAt: {
+        lt: now
+      }
+    }
+  });
+  
+  // Revoke expired refresh tokens
+  await prisma.refreshToken.updateMany({
+    where: {
+      expiresAt: {
+        lt: now
+      },
+      revokedAt: null
+    },
+    data: {
+      revokedAt: now
+    }
+  });
 }
